@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morning Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0d;
+    --ink-mid: #4a4540;
+    --ink-light: #8c8680;
+    --rule: #d4cfc9;
+    --page: #f7f4ef;
+    --paper: #fdfcf9;
+    --accent: #c84b2f;
+    --accent-soft: #f0e8e5;
+    --tt-green: #1a5c3a;
+    --tt-green-soft: #e5efe9;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── masthead ── */
+  .masthead {
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+    padding: 0 2rem;
+  }
+  .masthead-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 1.25rem 0 0.75rem;
+    gap: 1rem;
+  }
+  .masthead-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .edition-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+  .dateline {
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-weight: 400;
+  }
+  .masthead-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .masthead-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .location-badge {
+    font-size: 11px;
+    background: var(--tt-green-soft);
+    color: var(--tt-green);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .section-rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+  }
+  .section-tabs {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding-top: 0.5rem;
+  }
+  .tab-btn {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px 8px;
+    border: none;
+    background: none;
+    color: var(--ink-light);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── main layout ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 2rem 4rem;
+  }
+
+  /* ── briefing header ── */
+  .brief-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .brief-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .fetch-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.15s;
+  }
+  .fetch-btn:hover { background: var(--accent); }
+  .fetch-btn:disabled { background: var(--ink-light); cursor: not-allowed; }
+  .fetch-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* ── story grid ── */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .story-card {
+    padding: 1.25rem 1.5rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .story-card:nth-child(2n) { border-right: none; }
+  .story-card.featured {
+    grid-column: 1 / -1;
+    border-right: none;
+    padding: 1.75rem 1.5rem;
+    background: var(--paper);
+  }
+  .story-card.loading-card {
+    grid-column: 1 / -1;
+    padding: 3rem;
+    text-align: center;
+    border-right: none;
+  }
+  .story-tag {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+  .tag-local { background: var(--tt-green-soft); color: var(--tt-green); }
+  .tag-caribbean { background: #e8f0f7; color: #1a4a7a; }
+  .tag-international { background: #f0eafa; color: #4a2080; }
+  .tag-science { background: #fff3e0; color: #7a4500; }
+
+  .story-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .story-card.featured .story-headline {
+    font-size: 1.5rem;
+  }
+  .story-body {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-mid);
+  }
+  .story-meta {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--ink-light);
+    font-weight: 500;
+  }
+
+  /* ── empty / loading state ── */
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 4rem 2rem;
+    text-align: center;
+    border-right: none;
+  }
+  .empty-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 1rem;
+    opacity: 0.25;
+  }
+  .empty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink-mid);
+    margin-bottom: 6px;
+  }
+  .empty-sub {
+    font-size: 13px;
+    color: var(--ink-light);
+  }
+
+  /* ── spinner ── */
+  .spinner {
+    width: 28px; height: 28px;
+    border: 2px solid var(--rule);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-msg {
+    font-size: 13px;
+    color: var(--ink-light);
+    font-style: italic;
+  }
+
+  /* ── deep read section ── */
+  .deep-section { margin-top: 2.5rem; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-header-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-mid);
+  }
+  .deep-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 0;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    border-bottom: none;
+  }
+  .deep-card:last-child { border-bottom: 1px solid var(--rule); }
+  .deep-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--rule);
+    line-height: 1;
+    min-width: 2rem;
+    margin-top: 2px;
+  }
+  .deep-content {}
+  .deep-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .deep-why {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+  }
+
+  /* ── word of the day / stat ── */
+  .sidebar-widgets {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .widget {
+    background: var(--paper);
+    padding: 1.25rem 1.5rem;
+  }
+  .widget-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .widget-content {
+    font-size: 13.5px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+  }
+  .widget-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  /* ── footer ── */
+  .footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 11px;
+    color: var(--ink-light);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── settings panel ── */
+  .settings-panel {
+    display: none;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .settings-panel.open { display: block; }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .settings-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-mid);
+    margin-bottom: 6px;
+  }
+  .settings-group input, .settings-group select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    background: var(--page);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    border-radius: 2px;
+  }
+  .settings-group input:focus, .settings-group select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .settings-save {
+    margin-top: 1rem;
+    padding: 8px 20px;
+    background: var(--tt-green);
+    color: white;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .settings-save:hover { background: #134a2e; }
+
+  @media (max-width: 680px) {
+    .masthead-inner { grid-template-columns: 1fr; gap: 0.5rem; text-align: center; }
+    .masthead-right { justify-content: center; }
+    .story-grid { grid-template-columns: 1fr; }
+    .story-card:nth-child(2n) { border-right: 1px solid var(--rule); }
+    .story-card.featured { grid-column: 1; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .sidebar-widgets { grid-template-columns: 1fr; }
+    .container { padding: 1rem 1rem 3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; border-top-color: var(--accent); }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-left">
+      <span class="edition-label">Personal Edition</span>
+      <span class="dateline" id="dateline">Loading date…</span>
+    </div>
+    <h1 class="masthead-title">Morning Brief</h1>
+    <div class="masthead-right">
+      <span class="location-badge" id="location-badge">📍 Chaguanas, T&T</span>
+      <button class="tab-btn" onclick="toggleSettings()" title="Settings" style="font-size:16px;padding:4px 8px;letter-spacing:0">⚙</button>
+    </div>
+  </div>
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="setTab('briefing', this)">Today's Brief</button>
+    <button class="tab-btn" onclick="setTab('deep', this)">Deep Reads</button>
+    <button class="tab-btn" onclick="setTab('science', this)">Science</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Settings -->
+  <div class="settings-panel" id="settings-panel">
+    <div class="settings-grid">
+      <div class="settings-group">
+        <label>Your location</label>
+        <input type="text" id="s-location" placeholder="e.g. Chaguanas, Trinidad" />
+      </div>
+      <div class="settings-group">
+        <label>Brief depth</label>
+        <select id="s-depth">
+          <option value="concise">Concise (2–3 lines per story)</option>
+          <option value="standard" selected>Standard (4–5 lines)</option>
+          <option value="detailed">Detailed (full paragraphs)</option>
+        </select>
+      </div>
+      <div class="settings-group">
+        <label>Local focus</label>
+        <input type="text" id="s-local" placeholder="e.g. Trinidad & Caribbean" />
+      </div>
+      <div class="settings-group">
+        <label>Topics of interest</label>
+        <input type="text" id="s-topics" placeholder="e.g. energy sector, geopolitics, AI" />
+      </div>
+    </div>
+    <button class="settings-save" onclick="saveSettings()">Save preferences</button>
+  </div>
+
+  <!-- Briefing Tab -->
+  <div id="tab-briefing">
+    <div class="brief-header">
+      <span class="brief-section-title">Today's Briefing</span>
+      <button class="fetch-btn" id="fetch-briefing-btn" onclick="fetchBriefing()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><polyline points="21 3 21 9 15 9"/></svg>
+        Pull today's briefing
+      </button>
+    </div>
+    <div class="story-grid" id="briefing-grid">
+      <div class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10l6 6v8a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <div class="empty-title">No briefing yet</div>
+        <div class="empty-sub">Hit "Pull today's briefing" to get your morning news</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deep Reads Tab -->
+  <div id="tab-deep" style="display:none">
+    <div class="brief-header">
+      <span class="brief-section-title">Deep Reads</span>
+      <button class="fetch-btn" id="fetch-deep-btn" onclick="fetchDeep()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><polyline points="21 3 21 9 15 9"/></svg>
+        Generate deep reads
+      </button>
+    </div>
+    <div id="deep-list">
+      <div class="empty-state" style="border:1px solid var(--rule);background:var(--paper);padding:4rem 2rem;text-align:center;">
+        <div class="empty-title">Long-form picks, curated for you</div>
+        <div class="empty-sub">Click above and I'll suggest 4 deep reads based on today's news</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Science Tab -->
+  <div id="tab-science" style="display:none">
+    <div class="brief-header">
+      <span class="brief-section-title">Science & Ideas</span>
+      <button class="fetch-btn" id="fetch-science-btn" onclick="fetchScience()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><polyline points="21 3 21 9 15 9"/></svg>
+        Pull science stories
+      </button>
+    </div>
+    <div class="story-grid" id="science-grid">
+      <div class="empty-state">
+        <div class="empty-title">Science & ideas stories</div>
+        <div class="empty-sub">Latest research, discoveries, and ideas worth knowing</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Morning Brief · Powered by Claude · Personal edition for Chaguanas, T&T
+</footer>
+
+<script>
+const TODAY = new Date();
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+document.getElementById('dateline').textContent =
+  `${DAY_NAMES[TODAY.getDay()]}, ${MONTH_NAMES[TODAY.getMonth()]} ${TODAY.getDate()}, ${TODAY.getFullYear()}`;
+
+let prefs = {
+  location: 'Chaguanas, Trinidad & Tobago',
+  localFocus: 'Trinidad & Caribbean',
+  topics: 'energy sector, geopolitics, AI, science',
+  depth: 'standard'
+};
+
+function loadPrefs() {
+  const saved = localStorage.getItem('mbprefs');
+  if (saved) try { prefs = {...prefs, ...JSON.parse(saved)}; } catch(e){}
+  document.getElementById('s-location').value = prefs.location;
+  document.getElementById('s-local').value = prefs.localFocus;
+  document.getElementById('s-topics').value = prefs.topics;
+  document.getElementById('s-depth').value = prefs.depth;
+  document.getElementById('location-badge').textContent = '📍 ' + prefs.location;
+}
+
+function saveSettings() {
+  prefs.location = document.getElementById('s-location').value || prefs.location;
+  prefs.localFocus = document.getElementById('s-local').value || prefs.localFocus;
+  prefs.topics = document.getElementById('s-topics').value || prefs.topics;
+  prefs.depth = document.getElementById('s-depth').value;
+  localStorage.setItem('mbprefs', JSON.stringify(prefs));
+  document.getElementById('location-badge').textContent = '📍 ' + prefs.location;
+  toggleSettings();
+}
+
+function toggleSettings() {
+  document.getElementById('settings-panel').classList.toggle('open');
+}
+
+function setTab(name, btn) {
+  ['briefing','deep','science'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setLoading(gridId, btnId, msg) {
+  document.getElementById(gridId).innerHTML = `
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-msg">${msg}</div>
+    </div>`;
+  const btn = document.getElementById(btnId);
+  btn.disabled = true;
+  btn.textContent = 'Fetching…';
+}
+
+function resetBtn(btnId, label, fn) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 12a9 9 0 1 1-6.219-8.56"/><polyline points="21 3 21 9 15 9"/></svg> ${label}`;
+  btn.onclick = fn;
+}
+
+function tagHtml(type) {
+  const map = {
+    'Local': 'tag-local', 'Caribbean': 'tag-caribbean',
+    'International': 'tag-international', 'Science': 'tag-science'
+  };
+  return `<span class="story-tag ${map[type] || 'tag-international'}">${type}</span>`;
+}
+
+async function callClaude(prompt) {
+  const today = `${DAY_NAMES[TODAY.getDay()]}, ${MONTH_NAMES[TODAY.getMonth()]} ${TODAY.getDate()}, ${TODAY.getFullYear()}`;
+  const system = `You are a sharp, well-read briefing editor preparing a personal morning briefing for someone based in ${prefs.location}. Today is ${today}. You have web search access — always use it to find real, current news. Return ONLY valid JSON, no markdown, no preamble.`;
+  const tools = [{ type: 'web_search_20250305', name: 'web_search' }];
+  let messages = [{ role: 'user', content: prompt }];
+
+  for (let i = 0; i < 8; i++) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2000, tools, messages, system })
+    });
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+
+    if (data.stop_reason === 'end_turn') {
+      const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+      const clean = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+      return JSON.parse(clean);
+    }
+
+    if (data.stop_reason === 'tool_use') {
+      messages.push({ role: 'assistant', content: data.content });
+      const toolResults = data.content
+        .filter(b => b.type === 'tool_use')
+        .map(b => ({ type: 'tool_result', tool_use_id: b.id, content: '(search results retrieved)' }));
+      messages.push({ role: 'user', content: toolResults });
+      continue;
+    }
+
+    throw new Error('Unexpected stop_reason: ' + data.stop_reason);
+  }
+  throw new Error('Too many tool use rounds');
+}
+
+async function fetchBriefing() {
+  setLoading('briefing-grid', 'fetch-briefing-btn', 'Searching for today\'s news…');
+  const depthGuide = prefs.depth === 'concise' ? '2 sentences' : prefs.depth === 'detailed' ? '4–5 sentences' : '3 sentences';
+  try {
+    const data = await callClaude(`Search the web for today's real news and return a JSON object with this structure:
+{
+  "featured": { "tag": "Local|Caribbean|International|Science", "headline": "...", "body": "...", "source": "..." },
+  "stories": [
+    { "tag": "Local|Caribbean|International|Science", "headline": "...", "body": "...", "source": "..." },
+    { "tag": "...", "headline": "...", "body": "...", "source": "..." },
+    { "tag": "...", "headline": "...", "body": "...", "source": "..." }
+  ]
+}
+Rules:
+- Featured story: most important story relevant to ${prefs.localFocus} or international significance
+- Include at least 1 Local/Caribbean story, 1 International, 1 Science
+- body for each story: ${depthGuide} of real factual summary
+- source: the outlet name (e.g. "TTT News", "BBC", "Reuters")
+- Use web search to find REAL stories from today or yesterday
+- Focus on: ${prefs.topics}, local T&T news, Caribbean regional news`);
+
+    let html = '';
+    if (data.featured) {
+      html += `<div class="story-card featured">
+        ${tagHtml(data.featured.tag)}
+        <div class="story-headline">${data.featured.headline}</div>
+        <div class="story-body">${data.featured.body}</div>
+        <div class="story-meta">${data.featured.source}</div>
+      </div>`;
+    }
+    (data.stories || []).forEach(s => {
+      html += `<div class="story-card">
+        ${tagHtml(s.tag)}
+        <div class="story-headline">${s.headline}</div>
+        <div class="story-body">${s.body}</div>
+        <div class="story-meta">${s.source}</div>
+      </div>`;
+    });
+    document.getElementById('briefing-grid').innerHTML = html || '<div class="empty-state"><div class="empty-title">No stories found</div></div>';
+  } catch(e) {
+    document.getElementById('briefing-grid').innerHTML = `<div class="empty-state"><div class="empty-title">Could not load briefing</div><div class="empty-sub">${e.message}</div></div>`;
+  }
+  resetBtn('fetch-briefing-btn', 'Refresh', fetchBriefing);
+}
+
+async function fetchDeep() {
+  document.getElementById('deep-list').innerHTML = `<div class="story-card loading-card" style="border:1px solid var(--rule);background:var(--paper)"><div class="spinner"></div><div class="loading-msg">Curating deep reads…</div></div>`;
+  const btn = document.getElementById('fetch-deep-btn');
+  btn.disabled = true; btn.textContent = 'Fetching…';
+  try {
+    const data = await callClaude(`Search the web for today's most intellectually interesting long-form topics related to: ${prefs.topics}, Caribbean/Trinidad affairs, global geopolitics. Return JSON:
+{
+  "reads": [
+    { "tag": "Local|Caribbean|International|Science", "headline": "...", "why": "1-2 sentence explanation of why this is worth a deep read", "source": "outlet name", "readtime": "~20 min read" },
+    { "tag": "...", "headline": "...", "why": "...", "source": "...", "readtime": "..." },
+    { "tag": "...", "headline": "...", "why": "...", "source": "...", "readtime": "..." },
+    { "tag": "...", "headline": "...", "why": "...", "source": "...", "readtime": "..." }
+  ]
+}
+Pick stories that reward deep focus, not just headlines. Favor Foreign Affairs, The Economist, MIT Tech Review, Quanta, Atlantic, long BBC features.`);
+
+    let html = '';
+    (data.reads || []).forEach((r, i) => {
+      html += `<div class="deep-card">
+        <div class="deep-number">0${i+1}</div>
+        <div class="deep-content">
+          ${tagHtml(r.tag)}
+          <div class="deep-headline">${r.headline}</div>
+          <div class="deep-why">${r.why}</div>
+          <div class="story-meta" style="margin-top:8px">${r.source} · ${r.readtime}</div>
+        </div>
+      </div>`;
+    });
+    document.getElementById('deep-list').innerHTML = html || '<div>No reads found</div>';
+  } catch(e) {
+    document.getElementById('deep-list').innerHTML = `<div class="empty-state" style="border:1px solid var(--rule);padding:2rem;text-align:center"><div class="empty-title">Error</div><div class="empty-sub">${e.message}</div></div>`;
+  }
+  resetBtn('fetch-deep-btn', 'Refresh', fetchDeep);
+}
+
+async function fetchScience() {
+  setLoading('science-grid', 'fetch-science-btn', 'Finding science stories…');
+  try {
+    const data = await callClaude(`Search the web for the most interesting science, technology, and ideas stories from the last 2 days. Return JSON:
+{
+  "featured": { "tag": "Science", "headline": "...", "body": "3–4 sentence summary of the discovery and why it matters", "source": "..." },
+  "stories": [
+    { "tag": "Science", "headline": "...", "body": "2–3 sentences", "source": "..." },
+    { "tag": "Science", "headline": "...", "body": "2–3 sentences", "source": "..." },
+    { "tag": "Science", "headline": "...", "body": "2–3 sentences", "source": "..." }
+  ]
+}
+Favor: physics, biology, climate, AI research, space, neuroscience, archaeology. Prioritize discoveries that are genuinely surprising or that challenge existing understanding.`);
+
+    let html = '';
+    if (data.featured) {
+      html += `<div class="story-card featured">
+        ${tagHtml('Science')}
+        <div class="story-headline">${data.featured.headline}</div>
+        <div class="story-body">${data.featured.body}</div>
+        <div class="story-meta">${data.featured.source}</div>
+      </div>`;
+    }
+    (data.stories || []).forEach(s => {
+      html += `<div class="story-card">
+        ${tagHtml('Science')}
+        <div class="story-headline">${s.headline}</div>
+        <div class="story-body">${s.body}</div>
+        <div class="story-meta">${s.source}</div>
+      </div>`;
+    });
+    document.getElementById('science-grid').innerHTML = html || '<div class="empty-state"><div class="empty-title">No stories found</div></div>';
+  } catch(e) {
+    document.getElementById('science-grid').innerHTML = `<div class="empty-state"><div class="empty-title">Could not load</div><div class="empty-sub">${e.message}</div></div>`;
+  }
+  resetBtn('fetch-science-btn', 'Refresh', fetchScience);
+}
+
+loadPrefs();
+</script>
+</body>
+</html>
